@@ -15,6 +15,7 @@
         "arn:aws:s3:::katia-app-uploads/anamnesis-exclusive/*",
         "arn:aws:s3:::katia-app-uploads/revaluations/*",
         "arn:aws:s3:::katia-app-uploads/coupons/*",
+        "arn:aws:s3:::katia-app-uploads/myshop/*",
         "arn:aws:s3:::katia-app-uploads/wellbeing/*",
         "arn:aws:s3:::katia-app-uploads/wells/*",
         "arn:aws:s3:::katia-app-uploads/subject-wells/*",

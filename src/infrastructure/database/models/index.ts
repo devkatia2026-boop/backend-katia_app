@@ -28,6 +28,7 @@ import { initFeedback, Feedback } from './feedback.model';
 import { initResponsesFeedback, ResponsesFeedback } from './responses-feedback.model';
 import { initNotification, Notification } from './notification.model';
 import { initCoupon, Coupon } from './coupon.model';
+import { initMyShop, MyShop } from './myshop.model';
 import { initWellbeing, Wellbeing } from './wellbeing.model';
 import { initWell, Well } from './well.model';
 import { initSubjectWell, SubjectWell } from './subject-well.model';
@@ -73,6 +74,7 @@ export type DatabaseModels = {
   ResponsesFeedback: typeof ResponsesFeedback;
   Notification: typeof Notification;
   Coupon: typeof Coupon;
+  MyShop: typeof MyShop;
   Wellbeing: typeof Wellbeing;
   Well: typeof Well;
   SubjectWell: typeof SubjectWell;
@@ -332,6 +334,7 @@ export function initModels(sequelize: Sequelize): DatabaseModels {
   const ResponsesFeedbackModel = initResponsesFeedback(sequelize);
   const NotificationModel = initNotification(sequelize);
   const CouponModel = initCoupon(sequelize);
+  const MyShopModel = initMyShop(sequelize);
   const WellbeingModel = initWellbeing(sequelize);
   const WellModel = initWell(sequelize);
   const SubjectWellModel = initSubjectWell(sequelize);
@@ -377,6 +380,7 @@ export function initModels(sequelize: Sequelize): DatabaseModels {
     ResponsesFeedback: ResponsesFeedbackModel,
     Notification: NotificationModel,
     Coupon: CouponModel,
+    MyShop: MyShopModel,
     Wellbeing: WellbeingModel,
     Well: WellModel,
     SubjectWell: SubjectWellModel,
@@ -428,6 +432,7 @@ export {
   ResponsesFeedback,
   Notification,
   Coupon,
+  MyShop,
   Wellbeing,
   Well,
   SubjectWell,

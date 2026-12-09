@@ -218,6 +218,12 @@ import { GetCouponUseCase } from './application/use-cases/coupons/get-coupon.use
 import { CreateCouponUseCase } from './application/use-cases/coupons/create-coupon.use-case';
 import { UpdateCouponUseCase } from './application/use-cases/coupons/update-coupon.use-case';
 import { DeleteCouponUseCase } from './application/use-cases/coupons/delete-coupon.use-case';
+import { SequelizeMyShopsRepository } from './infrastructure/database/myshops.repository';
+import { ListMyShopsUseCase } from './application/use-cases/myshops/list-myshops.use-case';
+import { GetMyShopUseCase } from './application/use-cases/myshops/get-myshop.use-case';
+import { CreateMyShopUseCase } from './application/use-cases/myshops/create-myshop.use-case';
+import { UpdateMyShopUseCase } from './application/use-cases/myshops/update-myshop.use-case';
+import { DeleteMyShopUseCase } from './application/use-cases/myshops/delete-myshop.use-case';
 import { ListNoticesUseCase } from './application/use-cases/notices/list-notices.use-case';
 import { GetNoticeUseCase } from './application/use-cases/notices/get-notice.use-case';
 import { CreateNoticeUseCase } from './application/use-cases/notices/create-notice.use-case';
@@ -267,6 +273,8 @@ import { CognitoStudentSessionInvalidator } from './infrastructure/auth/cognito/
 import { WellbeingController } from './interfaces/http/controllers/wellbeing.controller';
 import { WellsController } from './interfaces/http/controllers/wells.controller';
 import { createCouponsRoutes } from './interfaces/http/routes/coupons.routes';
+import { MyShopsController } from './interfaces/http/controllers/myshops.controller';
+import { createMyShopsRoutes } from './interfaces/http/routes/myshops.routes';
 import { createNoticesRoutes } from './interfaces/http/routes/notices.routes';
 import { createWellbeingRoutes } from './interfaces/http/routes/wellbeing.routes';
 import { createWellsRoutes } from './interfaces/http/routes/wells.routes';
@@ -439,6 +447,7 @@ const postImageUploadMiddleware = createImageUploadMiddleware(['image']);
 const programImageUploadMiddleware = createImageUploadMiddleware(['photo']);
 const exerciseImageUploadMiddleware = createImageUploadMiddleware(['image']);
 const couponImageUploadMiddleware = createImageUploadMiddleware(['photo']);
+const myShopImageUploadMiddleware = createImageUploadMiddleware(['photo']);
 const wellbeingImageUploadMiddleware = createImageUploadMiddleware(['photo']);
 const subjectWellUploadMiddleware = createImageUploadMiddleware(
   ['midia'],
@@ -1269,6 +1278,26 @@ app.use(
     requireStudentOrTrainer,
     requireTrainer,
     couponImageUploadMiddleware
+  )
+);
+
+const myShopsRepository = new SequelizeMyShopsRepository({ MyShop: models.MyShop });
+const myShopsController = new MyShopsController(
+  new ListMyShopsUseCase(myShopsRepository),
+  new GetMyShopUseCase(myShopsRepository),
+  new CreateMyShopUseCase(myShopsRepository, contentStudentsNotifier),
+  new UpdateMyShopUseCase(myShopsRepository),
+  new DeleteMyShopUseCase(myShopsRepository),
+  uploadImageFilesUseCase
+);
+app.use(
+  '/myshops',
+  createMyShopsRoutes(
+    myShopsController,
+    requireAuth,
+    requireStudentOrTrainer,
+    requireTrainer,
+    myShopImageUploadMiddleware
   )
 );
 

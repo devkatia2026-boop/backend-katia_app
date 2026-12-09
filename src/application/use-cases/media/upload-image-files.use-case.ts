@@ -2,8 +2,10 @@ import { randomUUID } from 'crypto';
 import path from 'path';
 import {
   IMAGE_UPLOAD_MIME_TYPES,
+  S3_PREFIX_SUBJECT_WELL,
   type ImageUploadFieldConfig,
 } from '../../media/image-upload.config';
+import { sanitizeStorageFileName } from '../../media/storage-file-name';
 import type { IObjectStorage } from '../../ports/object-storage.port';
 
 const VALIDATION = 'ValidationException';
@@ -113,6 +115,10 @@ export class UploadImageFilesUseCase {
   }
 
   private buildObjectKey(prefix: string, scopeId: string, field: string, originalName: string): string {
+    if (prefix === S3_PREFIX_SUBJECT_WELL) {
+      return `${prefix}/${scopeId}/${field}/${sanitizeStorageFileName(originalName)}`;
+    }
+
     const ext = path.extname(originalName).slice(0, 32).replace(/[^a-zA-Z0-9.]/g, '');
     return `${prefix}/${scopeId}/${field}/${randomUUID()}${ext}`;
   }

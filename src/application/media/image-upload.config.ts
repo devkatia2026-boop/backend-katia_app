@@ -65,6 +65,10 @@ export const COUPON_IMAGE_FIELDS: ImageUploadFieldConfig = {
   photo: { maxCount: 1 },
 };
 
+export const MYSHOP_IMAGE_FIELDS: ImageUploadFieldConfig = {
+  photo: { maxCount: 1 },
+};
+
 export const WELLBEING_IMAGE_FIELDS: ImageUploadFieldConfig = {
   photo: { maxCount: 1 },
 };
@@ -100,6 +104,7 @@ export const S3_PREFIX_PROGRAM = 'programs';
 export const S3_PREFIX_EVOLUTION = 'evolutions';
 export const S3_PREFIX_REVALUATION = 'revaluations';
 export const S3_PREFIX_COUPON = 'coupons';
+export const S3_PREFIX_MYSHOP = 'myshop';
 export const S3_PREFIX_WELLBEING = 'wellbeing';
 export const S3_PREFIX_WELL = 'wells';
 export const S3_PREFIX_PLAYLIST = 'playlists';

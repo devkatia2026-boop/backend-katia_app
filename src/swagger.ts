@@ -33,7 +33,7 @@ export const swaggerDocument = {
     {
       name: 'SubjectWells',
       description:
-        'Mídias de um well (`well_id`): `foto`, `video_link` (URL externa), `video` (arquivo) ou `pdf`. Campo `midia`: URL JSON ou multipart → S3 em `subject-wells/{trainerId}/midia/...` (exceto `video_link`, que persiste a URL informada). **Treinadora:** CRUD. **Aluna e treinadora:** leitura quando o well e o wellbeing pai estão ativos.',
+        'Mídias de um well (`well_id`): `foto`, `video_link` (URL externa), `video` (arquivo) ou `pdf`. Campo `midia`: URL JSON ou multipart → S3 em `subject-wells/{trainerId}/midia/{nome-original-sanitizado}` (exceto `video_link`, que persiste a URL informada). **Treinadora:** CRUD. **Aluna e treinadora:** leitura quando o well e o wellbeing pai estão ativos.',
     },
     {
       name: 'Playlists',
@@ -487,6 +487,20 @@ export const swaggerDocument = {
         },
       },
       Coupon: {
+        type: 'object',
+        properties: {
+          id: { type: 'integer' },
+          status: { type: 'boolean', nullable: true },
+          photo: { type: 'string', nullable: true },
+          site: { type: 'string', nullable: true },
+          code: { type: 'string', nullable: true },
+          site_name: { type: 'string', nullable: true },
+          percentage: { type: 'string', nullable: true, example: '10%' },
+          description: { type: 'string', nullable: true },
+          created_at: { type: 'string', format: 'date-time' },
+        },
+      },
+      MyShop: {
         type: 'object',
         properties: {
           id: { type: 'integer' },
@@ -7137,6 +7151,142 @@ export const swaggerDocument = {
           '204': { description: 'Excluído' },
           '403': { description: 'Somente treinadora' },
           '404': { description: 'Cupom não encontrado' },
+        },
+      },
+    },
+    '/myshops': {
+      get: {
+        tags: ['Minha loja'],
+        summary: 'Listar lojas da treinadora',
+        description:
+          'Paginação `page`, `pageSize` (máx. 100). **Aluna:** somente itens com `status: true`. **Treinadora:** todos.',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: 'page', in: 'query', schema: { type: 'integer', minimum: 1, default: 1 } },
+          { name: 'pageSize', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 100, default: 10 } },
+        ],
+        responses: {
+          '200': { description: 'Lista paginada de lojas' },
+          '401': { description: 'Token ausente ou inválido' },
+          '403': { description: 'Usuário não é aluna nem treinadora' },
+        },
+      },
+      post: {
+        tags: ['Minha loja'],
+        summary: 'Criar loja',
+        description:
+          'Somente treinadora. Campo `photo`: URL (JSON) ou multipart → S3 em `myshop/{trainerId}/photo/...`. Campo `site` é link externo.',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  status: { type: 'boolean', nullable: true },
+                  photo: { type: 'string', nullable: true },
+                  site: { type: 'string', nullable: true },
+                  code: { type: 'string', nullable: true },
+                  site_name: { type: 'string', nullable: true },
+                  percentage: { type: 'string', nullable: true, example: '10%' },
+                  description: { type: 'string', nullable: true },
+                },
+              },
+            },
+            'multipart/form-data': {
+              schema: {
+                type: 'object',
+                properties: {
+                  status: { type: 'string' },
+                  photo: { type: 'string', format: 'binary' },
+                  site: { type: 'string' },
+                  code: { type: 'string' },
+                  site_name: { type: 'string' },
+                  percentage: { type: 'string' },
+                  description: { type: 'string' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '201': { description: 'Loja criada', content: { 'application/json': { schema: { $ref: '#/components/schemas/MyShop' } } } },
+          '400': { description: 'Corpo inválido' },
+          '403': { description: 'Somente treinadora' },
+          '503': { description: 'Armazenamento S3 indisponível' },
+        },
+      },
+    },
+    '/myshops/{myShopId}': {
+      get: {
+        tags: ['Minha loja'],
+        summary: 'Obter loja',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'myShopId', in: 'path', required: true, schema: { type: 'integer', minimum: 1 } }],
+        responses: {
+          '200': { description: 'Loja', content: { 'application/json': { schema: { $ref: '#/components/schemas/MyShop' } } } },
+          '404': { description: 'Loja não encontrada ou inativa (aluna)' },
+        },
+      },
+      patch: {
+        tags: ['Minha loja'],
+        summary: 'Atualizar loja',
+        description: 'Somente treinadora. PATCH parcial. Campo `photo`: URL ou multipart → S3 (`myshop/*`).',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'myShopId', in: 'path', required: true, schema: { type: 'integer', minimum: 1 } }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                minProperties: 1,
+                properties: {
+                  status: { type: 'boolean', nullable: true },
+                  photo: { type: 'string', nullable: true },
+                  site: { type: 'string', nullable: true },
+                  code: { type: 'string', nullable: true },
+                  site_name: { type: 'string', nullable: true },
+                  percentage: { type: 'string', nullable: true, example: '10%' },
+                  description: { type: 'string', nullable: true },
+                },
+              },
+            },
+            'multipart/form-data': {
+              schema: {
+                type: 'object',
+                minProperties: 1,
+                properties: {
+                  status: { type: 'string' },
+                  photo: { type: 'string', format: 'binary' },
+                  site: { type: 'string' },
+                  code: { type: 'string' },
+                  site_name: { type: 'string' },
+                  percentage: { type: 'string' },
+                  description: { type: 'string' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': { description: 'Loja atualizada', content: { 'application/json': { schema: { $ref: '#/components/schemas/MyShop' } } } },
+          '400': { description: 'Corpo inválido' },
+          '403': { description: 'Somente treinadora' },
+          '404': { description: 'Loja não encontrada' },
+        },
+      },
+      delete: {
+        tags: ['Minha loja'],
+        summary: 'Excluir loja',
+        description: 'Somente treinadora.',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'myShopId', in: 'path', required: true, schema: { type: 'integer', minimum: 1 } }],
+        responses: {
+          '204': { description: 'Excluído' },
+          '403': { description: 'Somente treinadora' },
+          '404': { description: 'Loja não encontrada' },
         },
       },
     },

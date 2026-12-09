@@ -3,6 +3,7 @@ import type { DatabaseModels } from './models';
 import type { IContentStudentsNotifier } from '../../application/ports/content-students-notifier.port';
 
 const TYPE_COUPON_CREATED = 'COUPON_CREATED';
+const TYPE_MYSHOP_CREATED = 'MYSHOP_CREATED';
 const TYPE_WELLBEING_CREATED = 'WELLBEING_CREATED';
 const TYPE_PROGRAM_CREATED = 'PROGRAM_CREATED';
 
@@ -18,6 +19,15 @@ export class SequelizeContentStudentsNotifier implements IContentStudentsNotifie
       message: 'A Kátia adicionou um cumpom! Corre e aproveita!',
       type: TYPE_COUPON_CREATED,
       data: { couponId },
+    });
+  }
+
+  async notifyMyShopCreated(myShopId: number): Promise<void> {
+    await this.notifyAllStudents({
+      title: 'Minha loja',
+      message: 'Tem novidade na loja da Kátia. Confira!',
+      type: TYPE_MYSHOP_CREATED,
+      data: { myShopId },
     });
   }
 
