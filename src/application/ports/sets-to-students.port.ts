@@ -92,6 +92,7 @@ export interface ISetsToStudentsRepository {
   studentHasLinkToSet(studentId: string, setsId: number): Promise<boolean>;
   studentBelongsToTrainer(studentId: string, trainerId: string): Promise<boolean>;
   create(input: CreateSetToStudentInput): Promise<SetToStudentDTO>;
+  deactivateOtherActivePhaseLinks(studentId: string, keepLinkId: number): Promise<void>;
   update(id: number, patch: PatchSetToStudentInput): Promise<SetToStudentDTO>;
   deleteById(id: number): Promise<boolean>;
   listPastValidityStudentsForTrainer(

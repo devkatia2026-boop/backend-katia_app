@@ -20,7 +20,11 @@ export class CreateSetToStudentUseCase {
       throw err;
     }
 
-    const created = await this.repo.create(input);
+    const created = await this.repo.create({
+      ...input,
+      status: input.status ?? true,
+    });
+    await this.repo.deactivateOtherActivePhaseLinks(input.student_id, created.id);
     const trainerName = await this.getTrainerName(trainerSub);
 
     await this.setAssignedNotifier.notifySetAssignedToStudent({

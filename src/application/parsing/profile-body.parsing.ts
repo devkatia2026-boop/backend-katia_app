@@ -2,6 +2,7 @@ import type {
   StudentProfileUpdateValues,
   TrainerProfileUpdateValues,
 } from '../ports/user-profile-updater.port';
+import { parseOptionalIsoCalendarDateField } from './iso-calendar-date.parsing';
 import { parseOptionalBrazilDisplayPhone } from './register-phone.parsing';
 
 const VALIDATION = 'ValidationException';
@@ -85,6 +86,14 @@ export function parseMyProfileBody(body: unknown): {
     throw err;
   }
 
+  if ('validation_plan' in body) {
+    const err = new Error(
+      'Campo "validation_plan" só pode ser alterado pela treinadora no perfil da aluna.',
+    );
+    err.name = VALIDATION;
+    throw err;
+  }
+
   const common: TrainerProfileUpdateValues = {};
   const studentExtra: StudentProfileUpdateValues = {};
 
@@ -135,8 +144,26 @@ export function parseMyProfileBody(body: unknown): {
   return { common, studentExtra };
 }
 
-/** Payload parcial de aluno (treinador editando aluna ou aluna editando o próprio perfil). */
+/** Payload parcial de aluna (treinadora editando aluna ou aluna editando o próprio perfil). */
 export function parseStudentProfileUpdateBody(body: unknown): StudentProfileUpdateValues {
   const { common, studentExtra } = parseMyProfileBody(body);
   return { ...common, ...studentExtra };
+}
+
+export function parseTrainerStudentProfileUpdateBody(body: unknown): StudentProfileUpdateValues {
+  if (!isPlainObject(body)) {
+    const err = new Error('Corpo da requisição deve ser um objeto JSON.');
+    err.name = VALIDATION;
+    throw err;
+  }
+
+  const { validation_plan: validationPlanRaw, ...rest } = body;
+  const values = parseStudentProfileUpdateBody(rest);
+
+  if ('validation_plan' in body) {
+    values.validation_plan =
+      parseOptionalIsoCalendarDateField(validationPlanRaw, 'validation_plan') ?? null;
+  }
+
+  return values;
 }

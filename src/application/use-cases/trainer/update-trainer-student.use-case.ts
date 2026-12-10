@@ -1,5 +1,7 @@
+import { getBrazilDateContext } from '../../parsing/set-order-schedule.parsing';
+import { parseTrainerStudentProfileUpdateBody } from '../../parsing/profile-body.parsing';
+import { syncValidationWithValidationPlan } from '../../student-plan/sync-validation-with-validation-plan';
 import type { ITrainerStudentsRepository, TrainerStudentPublic } from '../../ports/trainer-students.port';
-import { parseStudentProfileUpdateBody } from '../../parsing/profile-body.parsing';
 
 const VALIDATION = 'ValidationException';
 
@@ -7,7 +9,9 @@ export class UpdateTrainerStudentUseCase {
   constructor(private readonly trainerStudents: ITrainerStudentsRepository) {}
 
   async execute(trainerId: string, studentId: string, body: unknown): Promise<TrainerStudentPublic> {
-    const values = parseStudentProfileUpdateBody(body);
+    const { date } = getBrazilDateContext();
+    const parsed = parseTrainerStudentProfileUpdateBody(body);
+    const values = syncValidationWithValidationPlan(parsed, date);
     if (Object.keys(values).length === 0) {
       const err = new Error('Informe ao menos um campo para atualizar.');
       err.name = VALIDATION;

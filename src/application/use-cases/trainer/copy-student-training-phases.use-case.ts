@@ -74,6 +74,7 @@ export class CopyStudentTrainingPhasesUseCase {
     let skipped = 0;
     let repsCopied = 0;
     let latestSetsId: number | null = null;
+    let latestLinkId: number | null = null;
 
     for (const link of sourceLinks) {
       const alreadyLinked = await this.setsToStudentsRepo.studentHasLinkToSet(
@@ -86,15 +87,16 @@ export class CopyStudentTrainingPhasesUseCase {
         continue;
       }
 
-      await this.setsToStudentsRepo.create({
+      const created = await this.setsToStudentsRepo.create({
         student_id: targetStudentId,
         sets_id: link.sets_id,
         validity: link.validity,
-        status: link.status,
+        status: link.status ?? true,
       });
 
       copied += 1;
       latestSetsId = link.sets_id;
+      latestLinkId = created.id;
 
       const trainingIds = parseSetTrainingOrder(link.set?.order ?? null);
       repsCopied += await this.copyRepsForTrainings(
@@ -108,6 +110,13 @@ export class CopyStudentTrainingPhasesUseCase {
       const err = new Error('A aluna já possui todas as fases da origem selecionada.');
       err.name = VALIDATION;
       throw err;
+    }
+
+    if (copied > 0 && latestLinkId !== null) {
+      await this.setsToStudentsRepo.deactivateOtherActivePhaseLinks(
+        targetStudentId,
+        latestLinkId
+      );
     }
 
     if (copied > 0 && latestSetsId !== null) {

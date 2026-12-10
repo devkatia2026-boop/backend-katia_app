@@ -1,9 +1,11 @@
 import {
   formatBrazilDateFromInstant,
+  getBrazilDateContext,
   getBrazilWeekDays,
   parseSetOrder,
   resolveTodayTrainingFromOrder,
 } from '../../parsing/set-order-schedule.parsing';
+import { pickCurrentStudentPhaseLink } from '../../sets-to-students/pick-current-student-phase-link';
 import type { IPointsRepository, PointDTO } from '../../ports/points.port';
 import type { ISetsToStudentsRepository, SetToStudentSetNested } from '../../ports/sets-to-students.port';
 import type { ITrainingsRepository, TrainingDTO } from '../../ports/trainings.port';
@@ -93,35 +95,33 @@ export class GetWeeklyTrainingScheduleUseCase {
   ) {}
 
   async execute(studentId: string): Promise<GetWeeklyTrainingScheduleResult> {
+    const { date } = getBrazilDateContext();
     const links = await this.setsToStudents.listActiveSetsByStudent(studentId);
+    const currentLink = pickCurrentStudentPhaseLink(links, date);
 
-    if (links.length === 0) {
+    if (!currentLink) {
       const err = new Error('Nenhum set ativo vinculado.');
       err.name = NOT_FOUND;
       throw err;
     }
 
-    const prepared = links.map((link) => {
-      const orderIds = parseSetOrder(link.set?.order ?? null);
-      if (orderIds.length === 0) {
-        const err = new Error(`Set ${link.sets_id} não possui ordem de treinos válida.`);
-        err.name = VALIDATION;
-        throw err;
-      }
-      if (!link.set) {
-        const err = new Error(`Set ${link.sets_id} não encontrado.`);
-        err.name = NOT_FOUND;
-        throw err;
-      }
-      return { link, orderIds, set: link.set };
-    });
+    const orderIds = parseSetOrder(currentLink.set?.order ?? null);
+    if (orderIds.length === 0) {
+      const err = new Error(`Set ${currentLink.sets_id} não possui ordem de treinos válida.`);
+      err.name = VALIDATION;
+      throw err;
+    }
+    if (!currentLink.set) {
+      const err = new Error(`Set ${currentLink.sets_id} não encontrado.`);
+      err.name = NOT_FOUND;
+      throw err;
+    }
+
+    const prepared = [{ link: currentLink, orderIds, set: currentLink.set }];
 
     const weekRanges = prepared.map((entry) => getBrazilWeekDays(entry.orderIds.length));
     const weekStart = weekRanges[0].week_start;
-    const weekEnd = weekRanges.reduce(
-      (latest, week) => (week.week_end > latest ? week.week_end : latest),
-      weekRanges[0].week_end
-    );
+    const weekEnd = weekRanges[0].week_end;
     const weekPoints = await this.points.listByStudentInBrazilDateRange(
       studentId,
       weekStart,

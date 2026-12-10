@@ -1411,7 +1411,7 @@ export const swaggerDocument = {
       patch: {
         summary: 'Atualizar perfil autenticado',
         description:
-          'Atualiza parcialmente o perfil em JSON. `name` e `email` sincronizam com o Cognito via access token; `phone` permanece apenas na base local (formato BR). Os demais campos permanecem apenas no banco. Envie apenas os campos a alterar. Para foto de perfil use PATCH /auth/me/photo. Treinador e aluna. Campos `birth`, `cpf`, `type_plan`, `height`, `weight`, `validation` e `in_revalution` são exclusivos de aluna. `check_winner` (boolean ou null) disponível para aluna e treinadora. O token de push Expo não é retornado no GET /auth/me.',
+          'Atualiza parcialmente o perfil em JSON. `name` e `email` sincronizam com o Cognito via access token; `phone` permanece apenas na base local (formato BR). Os demais campos permanecem apenas no banco. Envie apenas os campos a alterar. Para foto de perfil use PATCH /auth/me/photo. Treinador e aluna. Campos `birth`, `cpf`, `type_plan`, `height`, `weight`, `validation` e `in_revalution` são exclusivos de aluna. `validation_plan` é somente leitura neste endpoint (alteração pela treinadora em PATCH /trainer/students/{studentId}). `check_winner` (boolean ou null) disponível para aluna e treinadora. O token de push Expo não é retornado no GET /auth/me.',
         security: [{ bearerAuth: [] }],
         requestBody: {
           required: true,
@@ -9149,7 +9149,7 @@ export const swaggerDocument = {
       patch: {
         summary: 'Atualizar dados da aluna',
         description:
-          'Mesmos campos opcionais do PATCH /auth/me para aluna (`name`, `photo_perfil`, `phone`, `email`, `expo_push_token`, `birth`, `cpf`, `type_plan`, `height`, `weight`, `validation`, `in_revalution`, `check_winner`).',
+          'Mesmos campos opcionais do PATCH /auth/me para aluna (`name`, `photo_perfil`, `phone`, `email`, `expo_push_token`, `birth`, `cpf`, `type_plan`, `height`, `weight`, `validation`, `in_revalution`, `check_winner`), mais `validation_plan` (YYYY-MM-DD ou null). Ao informar `validation_plan`, o servidor ajusta `validation` para `sim` se a data for hoje ou futura (Brasília) e `nao` caso contrário.',
         security: [{ bearerAuth: [] }],
         parameters: [
           {
@@ -9182,6 +9182,11 @@ export const swaggerDocument = {
                   height: { type: 'number', nullable: true },
                   weight: { type: 'number', nullable: true },
                   validation: { type: 'string', nullable: true },
+                  validation_plan: {
+                    type: 'string',
+                    nullable: true,
+                    description: 'Data limite do plano (YYYY-MM-DD)',
+                  },
                   in_revalution: { type: 'boolean' },
                   check_winner: { type: 'boolean', nullable: true },
                 },

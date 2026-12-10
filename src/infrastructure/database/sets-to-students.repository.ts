@@ -1,3 +1,5 @@
+import { Op } from 'sequelize';
+
 import type { DatabaseModels } from './models';
 import type {
   CreateSetToStudentInput,
@@ -204,6 +206,19 @@ export class SequelizeSetsToStudentsRepository implements ISetsToStudentsReposit
     const created = await this.models.SetsToStudents.create(input as any);
     const row = await this.findById(created.get('id') as number);
     return row as SetToStudentDTO;
+  }
+
+  async deactivateOtherActivePhaseLinks(studentId: string, keepLinkId: number): Promise<void> {
+    await this.models.SetsToStudents.update(
+      { status: false },
+      {
+        where: {
+          student_id: studentId,
+          id: { [Op.ne]: keepLinkId },
+          status: true,
+        },
+      },
+    );
   }
 
   async update(id: number, patch: PatchSetToStudentInput): Promise<SetToStudentDTO> {
